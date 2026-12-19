@@ -12,6 +12,7 @@ from custom_components.demiand_air_fryer.profile import (
     ProfileError,
     RangeProfile,
     default_profile,
+    mode_label,
     parse_settings,
 )
 from pytest_homeassistant.common import load_json_object_fixture
@@ -379,3 +380,12 @@ def test_profile_fixture_has_no_real_device_id() -> None:
     """The test fixture is sanitized."""
     data: dict[str, Any] = load_json_object_fixture("settings.json")
     assert TEST_DEVICE_ID not in str(data)
+
+
+def test_mode_label() -> None:
+    """Known modes get fixed labels, unknown modes fall back to text or name."""
+    assert mode_label(ModeProfile(name="DIY")) == "DIY"
+    assert mode_label(ModeProfile(name="Frech_Fries", text="ignored")) == "French fries"
+    assert mode_label(ModeProfile(name="Chicken_wings")) == "Chicken wings"
+    assert mode_label(ModeProfile(name="Custom", text="Custom text")) == "Custom text"
+    assert mode_label(ModeProfile(name="Custom")) == "Custom"

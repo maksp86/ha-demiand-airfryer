@@ -1,7 +1,7 @@
 # Demiand Air Fryer for Home Assistant
 
-[![CI](https://github.com/maksp/ha-demiand-airfryer/actions/workflows/ci.yml/badge.svg)](https://github.com/maksp/ha-demiand-airfryer/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/maksp/ha-demiand-airfryer/actions/workflows/codeql.yml/badge.svg)](https://github.com/maksp/ha-demiand-airfryer/actions/workflows/codeql.yml)
+[![CI](https://github.com/maksp86/ha-demiand-airfryer/actions/workflows/ci.yml/badge.svg)](https://github.com/maksp86/ha-demiand-airfryer/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/maksp86/ha-demiand-airfryer/actions/workflows/codeql.yml/badge.svg)](https://github.com/maksp86/ha-demiand-airfryer/actions/workflows/codeql.yml)
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 
 [English](README.md) | [Русский](README_RU.md)
@@ -63,12 +63,12 @@ provide an access token in manual setup to load the exact profile for your model
 
 1. Open HACS in Home Assistant.
 2. Open the three-dot menu and choose **Custom repositories**.
-3. Add `https://github.com/maksp/ha-demiand-airfryer` with category **Integration**.
+3. Add `https://github.com/maksp86/ha-demiand-airfryer` with category **Integration**.
 4. Install **Demiand Air Fryer** and restart Home Assistant.
 
 ### Manual
 
-1. Download `demiand_air_fryer.zip` from the [latest release](https://github.com/maksp/ha-demiand-airfryer/releases)
+1. Download `demiand_air_fryer.zip` from the [latest release](https://github.com/maksp86/ha-demiand-airfryer/releases)
    (or clone this repository).
 2. Copy the `custom_components/demiand_air_fryer` folder into your Home Assistant
    configuration directory (`<config>/custom_components/demiand_air_fryer`).
@@ -173,7 +173,7 @@ placeholder in entity names.
 | `switch` | Pause | On while cooking is paused (`pauseIds`). |
 | `number` | Temperature | Target temperature (`cookingTemperature`), °C. Min/max follow the selected mode restrictions when available. |
 | `number` | Cooking time | Cooking time in minutes (`cookingTime`). |
-| `select` | Mode | Cooking program (`modeIds`), options come from the device settings. |
+| `select` | Mode | Cooking program (`modeIds`), options come from the device settings and are shown as readable labels (for example `Chicken wings`). |
 | `select` | Fan speed | Only for models that report a fan speed DP. |
 | `sensor` | Status | Device status string (for example `standby`, `cooking`). |
 | `sensor` | Remaining time | Remaining (or configured) cooking time in minutes. |
@@ -214,7 +214,7 @@ action:
     target:
       entity_id: select.air_fryer_mode
     data:
-      option: Chicken_wings
+      option: Chicken wings
   - action: number.set_value
     target:
       entity_id: number.air_fryer_temperature

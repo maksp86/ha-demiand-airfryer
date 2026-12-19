@@ -126,8 +126,11 @@ async def test_default_profile_states(
     assert remaining.attributes["device_class"] == "duration"
 
     mode = hass.states.get("select.test_fryer_mode")
-    assert "DIY" in mode.attributes["options"]
-    assert len(mode.attributes["options"]) == 12
+    options = mode.attributes["options"]
+    assert len(options) == 12
+    assert options[:3] == ["DIY", "Warm up", "French fries"]
+    assert "Chicken wings" in options
+    assert "Chicken_wings" not in options
 
     door = hass.states.get("binary_sensor.test_fryer_door_or_drawer_open")
     assert door.attributes["device_class"] == "opening"
@@ -209,6 +212,15 @@ async def test_number_and_select_services(
     )
     assert device.commands[-1] == {"3": "Fish"}
     assert hass.states.get("select.test_fryer_mode").state == "Fish"
+
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {"entity_id": "select.test_fryer_mode", "option": "Chicken wings"},
+        blocking=True,
+    )
+    assert device.commands[-1] == {"3": "Chicken_wings"}
+    assert hass.states.get("select.test_fryer_mode").state == "Chicken wings"
 
 
 async def test_extended_profile_entities(
@@ -449,3 +461,57 @@ async def test_default_profile_matches_helper(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert hass.states.get("switch.test_fryer_power").state == "on"
+
+
+def _label_profile() -> DeviceProfile:
+    """Return a profile with colliding and localized mode labels."""
+    drawer = DrawerProfile(
+        id="main",
+        modes=(
+            ModeProfile(name="Custom1", text="Same"),
+            ModeProfile(name="Custom2", text="Same"),
+            ModeProfile(name="Same", text="Same"),
+            ModeProfile(name="Pizza", text="Пицца"),
+            ModeProfile(name="Plain"),
+        ),
+        mode_ids=(3,),
+        switch_ids=(1,),
+    )
+    return DeviceProfile(drawers=(drawer,))
+
+
+async def test_mode_labels_are_unique_and_mapped(
+    hass: HomeAssistant, fake_tuya: type[FakeTuyaDevice], make_entry: Any
+) -> None:
+    """Mode labels are unique, human-readable and mapped back to DP values."""
+    fake_tuya.dps = {"1": True, "3": "Pizza"}
+    await _setup(hass, fake_tuya, make_entry, _label_profile())
+    device = fake_tuya.instances[0]
+
+    mode = hass.states.get("select.test_fryer_mode")
+    assert mode.state == "Пицца"
+    assert mode.attributes["options"] == [
+        "Same",
+        "Custom2",
+        "Same (Same)",
+        "Пицца",
+        "Plain",
+    ]
+
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {"entity_id": "select.test_fryer_mode", "option": "Custom2"},
+        blocking=True,
+    )
+    assert device.commands[-1] == {"3": "Custom2"}
+    assert hass.states.get("select.test_fryer_mode").state == "Custom2"
+
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {"entity_id": "select.test_fryer_mode", "option": "Same (Same)"},
+        blocking=True,
+    )
+    assert device.commands[-1] == {"3": "Same"}
+    assert hass.states.get("select.test_fryer_mode").state == "Same (Same)"

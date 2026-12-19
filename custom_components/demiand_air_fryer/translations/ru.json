@@ -222,21 +222,7 @@
     },
     "select": {
       "mode": {
-        "name": "Режим",
-        "state": {
-          "DIY": "Свой режим",
-          "Warm_up": "Разогрев",
-          "Frech_Fries": "Картофель фри",
-          "Cake": "Пирог",
-          "Cheesecakes": "Чизкейки",
-          "Thawing_function": "Разморозка",
-          "Cutlets": "Котлеты",
-          "Chicken_wings": "Куриные крылья",
-          "Fish": "Рыба",
-          "Shrimp": "Креветки",
-          "Steak": "Стейк",
-          "Vegetable": "Овощи"
-        }
+        "name": "Режим"
       },
       "fan_speed": {
         "name": "Скорость вентилятора"

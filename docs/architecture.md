@@ -111,7 +111,7 @@ Entities are created per drawer from the profile:
 | --- | --- | --- |
 | `switch` | `power`, `cooking`, `pause`, plus a named switch per `functions[]` item | `switchIds`, `startIds`, `pauseIds`, `functions` |
 | `number` | `temperature`, `time` | `cookingTemperature`, `cookingTime` (ranges and mode restrictions) |
-| `select` | `mode`, `fan_speed` | `modes[]`, `fanSpeed` |
+| `select` | `mode`, `fan_speed` | `modes[]`, `fanSpeed`. Mode options are human-readable labels (`mode_label()` in `profile.py`); the raw mode DP value is sent to the device. |
 | `sensor` | `status`, `remaining_time`, `current_temperature` | `statusIds`, `remainingCookingTime`, `currentTemperature` |
 | `binary_sensor` | `door_open` (other custom functions become problem sensors) | `customFunctions` |
 

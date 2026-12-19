@@ -1,7 +1,7 @@
 # Demiand Air Fryer для Home Assistant
 
-[![CI](https://github.com/maksp/ha-demiand-airfryer/actions/workflows/ci.yml/badge.svg)](https://github.com/maksp/ha-demiand-airfryer/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/maksp/ha-demiand-airfryer/actions/workflows/codeql.yml/badge.svg)](https://github.com/maksp/ha-demiand-airfryer/actions/workflows/codeql.yml)
+[![CI](https://github.com/maksp86/ha-demiand-airfryer/actions/workflows/ci.yml/badge.svg)](https://github.com/maksp86/ha-demiand-airfryer/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/maksp86/ha-demiand-airfryer/actions/workflows/codeql.yml/badge.svg)](https://github.com/maksp86/ha-demiand-airfryer/actions/workflows/codeql.yml)
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 
 **Языки:** [English](README.md) | [Русский](README_RU.md)
@@ -68,12 +68,12 @@ DP:
 
 1. Откройте HACS в Home Assistant.
 2. Откройте меню с тремя точками и выберите **Custom repositories**.
-3. Добавьте `https://github.com/maksp/ha-demiand-airfryer` с категорией **Integration**.
+3. Добавьте `https://github.com/maksp86/ha-demiand-airfryer` с категорией **Integration**.
 4. Установите **Demiand Air Fryer** и перезапустите Home Assistant.
 
 ### Вручную
 
-1. Скачайте `demiand_air_fryer.zip` из [последнего релиза](https://github.com/maksp/ha-demiand-airfryer/releases)
+1. Скачайте `demiand_air_fryer.zip` из [последнего релиза](https://github.com/maksp86/ha-demiand-airfryer/releases)
    (или клонируйте репозиторий).
 2. Скопируйте папку `custom_components/demiand_air_fryer` в каталог конфигурации
    Home Assistant (`<config>/custom_components/demiand_air_fryer`).
@@ -179,7 +179,7 @@ Fryer**.
 | `switch` | Pause | Включена, пока приготовление на паузе (`pauseIds`). |
 | `number` | Temperature | Целевая температура (`cookingTemperature`), °C. Мин/макс следуют ограничениям выбранного режима, если они заданы. |
 | `number` | Cooking time | Время приготовления в минутах (`cookingTime`). |
-| `select` | Mode | Режим приготовления (`modeIds`), варианты берутся из настроек устройства. |
+| `select` | Mode | Режим приготовления (`modeIds`), варианты берутся из настроек устройства и показываются понятными названиями (например, `Chicken wings`). |
 | `select` | Fan speed | Только для моделей, которые сообщают DP скорости вентилятора. |
 | `sensor` | Status | Строка статуса устройства (например, `standby`, `cooking`). |
 | `sensor` | Remaining time | Оставшееся (или заданное) время приготовления в минутах. |
@@ -220,7 +220,7 @@ action:
     target:
       entity_id: select.air_fryer_mode
     data:
-      option: Chicken_wings
+      option: Chicken wings
   - action: number.set_value
     target:
       entity_id: number.air_fryer_temperature

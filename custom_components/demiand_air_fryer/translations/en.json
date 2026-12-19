@@ -222,21 +222,7 @@
     },
     "select": {
       "mode": {
-        "name": "Mode",
-        "state": {
-          "DIY": "DIY",
-          "Warm_up": "Warm up",
-          "Frech_Fries": "French fries",
-          "Cake": "Cake",
-          "Cheesecakes": "Cheesecakes",
-          "Thawing_function": "Thawing",
-          "Cutlets": "Cutlets",
-          "Chicken_wings": "Chicken wings",
-          "Fish": "Fish",
-          "Shrimp": "Shrimp",
-          "Steak": "Steak",
-          "Vegetable": "Vegetables"
-        }
+        "name": "Mode"
       },
       "fan_speed": {
         "name": "Fan speed"

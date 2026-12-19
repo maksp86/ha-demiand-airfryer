@@ -566,21 +566,36 @@ def parse_settings(data: Mapping[str, Any]) -> DeviceProfile:
     )
 
 
+# Human-readable labels for the cooking modes used by Demiand air fryers. The
+# keys are the raw mode values reported by the device (DP values) and by the
+# Demiand settings; the values are shown in Home Assistant.
+MODE_LABELS: dict[str, str] = {
+    "DIY": "DIY",
+    "Warm_up": "Warm up",
+    "Frech_Fries": "French fries",
+    "Cake": "Cake",
+    "Cheesecakes": "Cheesecakes",
+    "Thawing_function": "Thawing",
+    "Cutlets": "Cutlets",
+    "Chicken_wings": "Chicken wings",
+    "Fish": "Fish",
+    "Shrimp": "Shrimp",
+    "Steak": "Steak",
+    "Vegetable": "Vegetables",
+}
+
 # Mode names observed on Demiand air fryers with the default DP layout.
-DEFAULT_MODES: tuple[tuple[str, str], ...] = (
-    ("DIY", "DIY"),
-    ("Warm_up", "Warm up"),
-    ("Frech_Fries", "French fries"),
-    ("Cake", "Cake"),
-    ("Cheesecakes", "Cheesecakes"),
-    ("Thawing_function", "Thawing"),
-    ("Cutlets", "Cutlets"),
-    ("Chicken_wings", "Chicken wings"),
-    ("Fish", "Fish"),
-    ("Shrimp", "Shrimp"),
-    ("Steak", "Steak"),
-    ("Vegetable", "Vegetables"),
-)
+DEFAULT_MODES: tuple[tuple[str, str], ...] = tuple(MODE_LABELS.items())
+
+
+def mode_label(mode: ModeProfile) -> str:
+    """Return the Home Assistant label for a cooking mode.
+
+    Known Demiand modes get a fixed English label (fixing typos such as
+    ``Frech_Fries``). Unknown modes fall back to the localized text from the
+    device settings and finally to the raw DP value.
+    """
+    return MODE_LABELS.get(mode.name) or mode.text or mode.name
 
 
 def default_profile() -> DeviceProfile:
