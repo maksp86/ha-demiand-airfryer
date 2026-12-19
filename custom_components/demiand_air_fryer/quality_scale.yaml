@@ -1,0 +1,112 @@
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: |
+      The integration does not register custom actions.
+  appropriate-polling: done
+  brands:
+    status: exempt
+    comment: |
+      Custom integration: brand assets are bundled in custom_components/demiand_air_fryer/brand/.
+  common-modules: done
+  config-flow-test-coverage: done
+  config-flow: done
+  dependency-transparency: done
+  docs-actions:
+    status: exempt
+    comment: |
+      No custom actions are defined.
+  docs-conditions:
+    status: exempt
+    comment: |
+      No custom conditions are defined.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: |
+      No custom triggers are defined.
+  entity-event-setup:
+    status: exempt
+    comment: |
+      Entities rely on the coordinator and do not subscribe to events directly.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: |
+      No custom actions are defined.
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable:
+    status: done
+    comment: |
+      Handled by the DataUpdateCoordinator (logs once when the grill becomes unavailable and once when it recovers).
+  parallel-updates: done
+  reauthentication-flow: done
+  test-coverage: done
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery:
+    status: exempt
+    comment: |
+      The integration discovers air fryers on the local network during setup, but there is no
+      passive discovery mechanism (SSDP/zeroconf/DHCP) that identifies Demiand fryers, so a
+      discovery flow cannot be offered.
+  discovery-update-info:
+    status: exempt
+    comment: |
+      No automatic discovery flow is implemented; the address can be changed via reconfigure.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: |
+      Device-type integration: one config entry represents one air fryer.
+  entity-category:
+    status: exempt
+    comment: |
+      The integration does not expose configuration or diagnostic entities.
+  entity-device-class: done
+  entity-disabled-by-default:
+    status: exempt
+    comment: |
+      No noisy or rarely useful entities are created by default.
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: exempt
+    comment: |
+      A changed local key is handled by the reauthentication flow; no other user-fixable issues are raised.
+  stale-devices:
+    status: exempt
+    comment: |
+      Device-type integration: the device is removed together with its config entry.
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: |
+      TinyTuya (tinytuya) is a synchronous library; all calls are wrapped in hass.async_add_executor_job.
+  inject-websession:
+    status: done
+    comment: |
+      The Demiand cloud client uses Home Assistant's shared aiohttp session.
+  strict-typing: done

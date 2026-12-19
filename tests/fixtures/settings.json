@@ -1,0 +1,393 @@
+{
+  "mainDrawer": {
+    "id": "main",
+    "modes": [
+      {
+        "rubrics": [],
+        "name": "DIY",
+        "picture": "https://example.invalid/image.png",
+        "text": "Свой режим",
+        "textKey": "modeDiy",
+        "descriptionKey": "modeDescriptionDiy",
+        "modeRestrictions": {
+          "minTime": 1,
+          "maxTime": 1440,
+          "minTemperature": 30,
+          "maxTemperature": 200,
+          "defaultTime": 10,
+          "defaultTemperature": 200,
+          "defaultFanSpeed": null,
+          "strictFunctions": []
+        },
+        "svgIcon": null,
+        "description": "Для сохранения индивидуальных настроек приготовления.",
+        "accessory": "normal",
+        "probe": null
+      },
+      {
+        "rubrics": [],
+        "name": "Warm_up",
+        "picture": "https://example.invalid/image.png",
+        "text": "Подогрев",
+        "textKey": "modeHeating",
+        "descriptionKey": "modeDescriptionHeating",
+        "modeRestrictions": {
+          "minTime": 1,
+          "maxTime": 1440,
+          "minTemperature": 30,
+          "maxTemperature": 200,
+          "defaultTime": 5,
+          "defaultTemperature": 200,
+          "defaultFanSpeed": null,
+          "strictFunctions": []
+        },
+        "svgIcon": null,
+        "description": "Подходит для быстрого подогрева готовых блюд.",
+        "accessory": "normal",
+        "probe": null
+      },
+      {
+        "rubrics": [
+          "0b31cfce-7dfe-481d-a3c1-8143ecefe360",
+          "0fab0f24-3635-434b-8176-466cbdb60fdb"
+        ],
+        "name": "Frech_Fries",
+        "picture": "https://example.invalid/image.png",
+        "text": "Картофель фри",
+        "textKey": "modeFrenchFries",
+        "descriptionKey": "modeDescriptionFrenchFries",
+        "modeRestrictions": {
+          "minTime": 1,
+          "maxTime": 1440,
+          "minTemperature": 30,
+          "maxTemperature": 200,
+          "defaultTime": 20,
+          "defaultTemperature": 200,
+          "defaultFanSpeed": null,
+          "strictFunctions": []
+        },
+        "svgIcon": null,
+        "description": "Подходит для картофеля фри, наггетсов и других хрустящих закусок.",
+        "accessory": "normal",
+        "probe": null
+      },
+      {
+        "rubrics": [
+          "57056020-5325-4a50-912b-9796a9b8220f"
+        ],
+        "name": "Cake",
+        "picture": "https://example.invalid/image.png",
+        "text": "Кекс",
+        "textKey": "modeName15a20069a845468fb56072f5d81c3c69",
+        "descriptionKey": "modeDescription15a20069a845468fb56072f5d81c3c69",
+        "modeRestrictions": {
+          "minTime": 1,
+          "maxTime": 1440,
+          "minTemperature": 30,
+          "maxTemperature": 200,
+          "defaultTime": 20,
+          "defaultTemperature": 165,
+          "defaultFanSpeed": null,
+          "strictFunctions": []
+        },
+        "svgIcon": null,
+        "description": "Для выпечки кексов, маффинов и мелких кондитерских изделий.",
+        "accessory": "normal",
+        "probe": null
+      },
+      {
+        "rubrics": [
+          "57056020-5325-4a50-912b-9796a9b8220f",
+          "0b31cfce-7dfe-481d-a3c1-8143ecefe360"
+        ],
+        "name": "Cheesecakes",
+        "picture": "https://example.invalid/image.png",
+        "text": "Сырники",
+        "textKey": "modeSyrniki",
+        "descriptionKey": "modeDescriptionSyrniki",
+        "modeRestrictions": {
+          "minTime": 1,
+          "maxTime": 1440,
+          "minTemperature": 30,
+          "maxTemperature": 200,
+          "defaultTime": 15,
+          "defaultTemperature": 160,
+          "defaultFanSpeed": null,
+          "strictFunctions": []
+        },
+        "svgIcon": null,
+        "description": "Подходит для приготовления сырников, оладий и творожных блюд.",
+        "accessory": "normal",
+        "probe": null
+      },
+      {
+        "rubrics": [],
+        "name": "Thawing_function",
+        "picture": "https://example.invalid/image.png",
+        "text": "Разморозка",
+        "textKey": "modeDefrost",
+        "descriptionKey": "modeDescriptionDefrost",
+        "modeRestrictions": {
+          "minTime": 1,
+          "maxTime": 1440,
+          "minTemperature": 30,
+          "maxTemperature": 200,
+          "defaultTime": 15,
+          "defaultTemperature": 80,
+          "defaultFanSpeed": null,
+          "strictFunctions": []
+        },
+        "svgIcon": null,
+        "description": "Используется для мягкого размораживания продуктов.",
+        "accessory": "normal",
+        "probe": null
+      },
+      {
+        "rubrics": [
+          "68c624df-567d-4d30-a25b-11fb7dcf5cea",
+          "0b31cfce-7dfe-481d-a3c1-8143ecefe360"
+        ],
+        "name": "Cutlets",
+        "picture": "https://example.invalid/image.png",
+        "text": "Котлеты",
+        "textKey": "modeCutlet",
+        "descriptionKey": "modeDescriptionCutlet",
+        "modeRestrictions": {
+          "minTime": 1,
+          "maxTime": 1440,
+          "minTemperature": 30,
+          "maxTemperature": 200,
+          "defaultTime": 12,
+          "defaultTemperature": 190,
+          "defaultFanSpeed": null,
+          "strictFunctions": []
+        },
+        "svgIcon": null,
+        "description": "Для обжаривания котлет, бифштексов и мясных изделий.",
+        "accessory": "normal",
+        "probe": null
+      },
+      {
+        "rubrics": [
+          "68c624df-567d-4d30-a25b-11fb7dcf5cea"
+        ],
+        "name": "Chicken_wings",
+        "picture": "https://example.invalid/image.png",
+        "text": "Куриные крылья",
+        "textKey": "modeWings",
+        "descriptionKey": "modeDescriptionWings",
+        "modeRestrictions": {
+          "minTime": 1,
+          "maxTime": 1440,
+          "minTemperature": 30,
+          "maxTemperature": 200,
+          "defaultTime": 20,
+          "defaultTemperature": 180,
+          "defaultFanSpeed": null,
+          "strictFunctions": []
+        },
+        "svgIcon": null,
+        "description": "Подходит для обжаривания куриных крыльев и небольших кусочков мяса.",
+        "accessory": "normal",
+        "probe": null
+      },
+      {
+        "rubrics": [
+          "a7061214-b89d-44cb-adeb-1ce5f71d5038"
+        ],
+        "name": "Fish",
+        "picture": "https://example.invalid/image.png",
+        "text": "Рыба",
+        "textKey": "modeFish",
+        "descriptionKey": "modeDescriptionFish",
+        "modeRestrictions": {
+          "minTime": 1,
+          "maxTime": 1440,
+          "minTemperature": 30,
+          "maxTemperature": 200,
+          "defaultTime": 15,
+          "defaultTemperature": 190,
+          "defaultFanSpeed": null,
+          "strictFunctions": []
+        },
+        "svgIcon": null,
+        "description": "Подходит для рыбы, морепродуктов и нежного белого мяса.",
+        "accessory": "normal",
+        "probe": null
+      },
+      {
+        "rubrics": [
+          "a7061214-b89d-44cb-adeb-1ce5f71d5038"
+        ],
+        "name": "Shrimp",
+        "picture": "https://example.invalid/image.png",
+        "text": "Креветки",
+        "textKey": "modeShrimp",
+        "descriptionKey": "modeDescriptionShrimp",
+        "modeRestrictions": {
+          "minTime": 1,
+          "maxTime": 1440,
+          "minTemperature": 30,
+          "maxTemperature": 200,
+          "defaultTime": 10,
+          "defaultTemperature": 190,
+          "defaultFanSpeed": null,
+          "strictFunctions": []
+        },
+        "svgIcon": null,
+        "description": "Подходит для приготовления креветок, кальмаров и морепродуктов.",
+        "accessory": "normal",
+        "probe": null
+      },
+      {
+        "rubrics": [
+          "68c624df-567d-4d30-a25b-11fb7dcf5cea"
+        ],
+        "name": "Steak",
+        "picture": "https://example.invalid/image.png",
+        "text": "Стейк",
+        "textKey": "modeSteak",
+        "descriptionKey": "modeDescriptionSteak",
+        "modeRestrictions": {
+          "minTime": 1,
+          "maxTime": 1440,
+          "minTemperature": 30,
+          "maxTemperature": 200,
+          "defaultTime": 10,
+          "defaultTemperature": 200,
+          "defaultFanSpeed": null,
+          "strictFunctions": []
+        },
+        "svgIcon": null,
+        "description": "Подходит для стейков, отбивных и мясных кусков.",
+        "accessory": "normal",
+        "probe": null
+      },
+      {
+        "rubrics": [
+          "0fab0f24-3635-434b-8176-466cbdb60fdb"
+        ],
+        "name": "Vegetable",
+        "picture": "https://example.invalid/image.png",
+        "text": "Овощи",
+        "textKey": "modeVegetables",
+        "descriptionKey": "modeDescriptionVegetables",
+        "modeRestrictions": {
+          "minTime": 1,
+          "maxTime": 1440,
+          "minTemperature": 30,
+          "maxTemperature": 200,
+          "defaultTime": 15,
+          "defaultTemperature": 180,
+          "defaultFanSpeed": null,
+          "strictFunctions": []
+        },
+        "svgIcon": null,
+        "description": "Подходит для запекания овощей, грибов и гарниров.",
+        "accessory": "normal",
+        "probe": null
+      }
+    ],
+    "modeIds": [
+      3
+    ],
+    "switchIds": [
+      1
+    ],
+    "startIds": [
+      2
+    ],
+    "pauseIds": [
+      13
+    ],
+    "statusIds": [
+      5
+    ],
+    "functions": [],
+    "cookingTemperature": {
+      "ids": [
+        6
+      ],
+      "min": 30,
+      "max": 200,
+      "step": 5,
+      "scale": 0,
+      "unit": "℃"
+    },
+    "currentTemperature": null,
+    "cookingTime": {
+      "ids": [
+        9
+      ],
+      "min": 1,
+      "max": 1440,
+      "step": 1,
+      "scale": 0,
+      "unit": "min"
+    },
+    "remainingCookingTime": {
+      "ids": [
+        9
+      ],
+      "min": 1,
+      "max": 1440,
+      "step": 1,
+      "scale": 0,
+      "unit": "min"
+    },
+    "customFunctions": {
+      "doorOpen": {
+        "ids": [
+          12
+        ],
+        "name": "fault",
+        "value": [
+          "1"
+        ]
+      }
+    },
+    "fanSpeed": null,
+    "fanSpeedSettings": [],
+    "customCookingModes": [],
+    "customProbeCookingModes": [],
+    "advancedSettings": {
+      "timeWarmMode": 0,
+      "drawersName": [],
+      "isUseRemainingTime": false,
+      "skipForcePushMode": false,
+      "useStatus": false,
+      "useNewTimeLogic": false,
+      "stopStrategy": "direct"
+    },
+    "firmwareVersion": null
+  },
+  "additionalDrawers": [],
+  "probe": null,
+  "rubrics": [
+    {
+      "uid": "68c624df-567d-4d30-a25b-11fb7dcf5cea",
+      "name": "Мясо\\Птица",
+      "order": 1
+    },
+    {
+      "uid": "a7061214-b89d-44cb-adeb-1ce5f71d5038",
+      "name": "Рыба\\Морепродукты",
+      "order": 2
+    },
+    {
+      "uid": "57056020-5325-4a50-912b-9796a9b8220f",
+      "name": "Выпечка",
+      "order": 6
+    },
+    {
+      "uid": "0fab0f24-3635-434b-8176-466cbdb60fdb",
+      "name": "Овощи\\Крупы",
+      "order": 7
+    },
+    {
+      "uid": "0b31cfce-7dfe-481d-a3c1-8143ecefe360",
+      "name": "Полуфабрикаты",
+      "order": 8
+    }
+  ]
+}

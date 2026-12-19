@@ -1,0 +1,15 @@
+{
+  "domain": "demiand_air_fryer",
+  "name": "Demiand Air Fryer",
+  "codeowners": ["@maksp"],
+  "config_flow": true,
+  "connectivity": ["network"],
+  "documentation": "https://github.com/maksp/ha-demiand-airfryer",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/maksp/ha-demiand-airfryer/issues",
+  "loggers": ["tinytuya"],
+  "quality_scale": "gold",
+  "requirements": ["tinytuya==1.22.0"],
+  "version": "0.1.0"
+}

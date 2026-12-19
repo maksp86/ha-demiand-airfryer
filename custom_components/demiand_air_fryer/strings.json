@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a Demiand air fryer",
+        "description": "Sign in to your Demiand account to pick a bound air fryer and download its DP map, or set up the local connection manually.",
+        "menu_options": {
+          "demiand": "Sign in with Demiand account",
+          "manual": "Manual setup"
+        }
+      },
+      "demiand": {
+        "title": "Sign in with Demiand",
+        "description": "Choose how to receive the confirmation code. The Demiand API supports confirmation codes by phone or email (password sign-in is not available).",
+        "menu_options": {
+          "phone": "Phone number (SMS)",
+          "email": "Email address"
+        }
+      },
+      "phone": {
+        "title": "Phone number",
+        "description": "Enter the phone number linked to your Demiand account. A confirmation code will be sent to it.",
+        "data": {
+          "phone": "Phone number"
+        },
+        "data_description": {
+          "phone": "Phone number in international format, for example +71234567890"
+        }
+      },
+      "phone_code": {
+        "title": "Confirmation code",
+        "description": "Enter the confirmation code sent via {channel}. Attempts left: {attempts_left}.",
+        "data": {
+          "code": "Confirmation code"
+        },
+        "data_description": {
+          "code": "Code from the SMS or message"
+        }
+      },
+      "email": {
+        "title": "Email address",
+        "description": "Enter the email address linked to your Demiand account. A confirmation code will be sent to it.",
+        "data": {
+          "email": "Email address"
+        },
+        "data_description": {
+          "email": "Email address used to sign in to Demiand"
+        }
+      },
+      "email_code": {
+        "title": "Confirmation code",
+        "description": "Enter the confirmation code sent by email. Attempts left: {attempts_left}.",
+        "data": {
+          "code": "Confirmation code"
+        },
+        "data_description": {
+          "code": "Code from the email"
+        }
+      },
+      "select_device": {
+        "title": "Select air fryer",
+        "description": "Air fryers bound to the account and not configured yet: {count}. Choose the one to add.",
+        "data": {
+          "device": "Air fryer"
+        },
+        "data_description": {
+          "device": "Select the air fryer to add to Home Assistant"
+        }
+      },
+      "local_key": {
+        "title": "Local key",
+        "description": "The Demiand cloud API never returns the local key, so it has to be entered manually. Enter the 16-character local key of {name} ({device_id}). See the integration README for how to read it from the official app logcat (\"send data key\").",
+        "data": {
+          "local_key": "Local key"
+        },
+        "data_description": {
+          "local_key": "16-character Tuya local key used for encrypted local control"
+        }
+      },
+      "host": {
+        "title": "Device address",
+        "description": "The air fryer could not be found automatically on the local network. Enter its IP address or hostname and choose the Tuya protocol version (newer models usually use 3.5; 3.3 is a common fallback).",
+        "data": {
+          "host": "IP address or hostname",
+          "protocol_version": "Protocol version"
+        },
+        "data_description": {
+          "host": "Local IP address of the air fryer, for example 192.168.1.50",
+          "protocol_version": "Tuya LAN protocol version reported by discovery (3.1-3.5)"
+        }
+      },
+      "manual": {
+        "title": "Manual setup",
+        "description": "Select an air fryer found on the local network or type its device ID (gwId) manually. Discovered devices: {discovered}",
+        "data": {
+          "device_id": "Device ID"
+        },
+        "data_description": {
+          "device_id": "Tuya device ID (gwId). Pick a discovered device from the list or enter the ID manually."
+        }
+      },
+      "manual_details": {
+        "title": "Local connection",
+        "description": "Enter the local key of device {device_id}. Leave the address empty to discover it automatically. Optionally paste a Demiand access token to download the DP map for this model; otherwise the built-in default DP layout is used.",
+        "data": {
+          "local_key": "Local key",
+          "host": "IP address or hostname (optional)",
+          "protocol_version": "Protocol version",
+          "access_token": "Demiand access token (optional)",
+          "name": "Name (optional)"
+        },
+        "data_description": {
+          "local_key": "16-character Tuya local key used for encrypted local control",
+          "host": "Local IP address of the air fryer. Leave empty to find it via LAN discovery.",
+          "protocol_version": "Tuya LAN protocol version. When the address is discovered automatically, the detected version is used.",
+          "access_token": "Access token from the Demiand mobile app to load the model-specific DP map. Without it the built-in default DP layout is used.",
+          "name": "Friendly name of the air fryer in Home Assistant"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate {name}",
+        "description": "The air fryer rejected the stored local key. Enter the current 16-character local key. The key changes after the device is reset or paired again.",
+        "data": {
+          "local_key": "Local key"
+        },
+        "data_description": {
+          "local_key": "Current 16-character Tuya local key of the air fryer"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure {name}",
+        "description": "Update the address, local key or protocol version of {device_id}. Leave the local key empty to keep the current one. Paste a Demiand access token to download the current DP map for this model.",
+        "data": {
+          "host": "IP address or hostname",
+          "protocol_version": "Protocol version",
+          "local_key": "New local key (optional)",
+          "access_token": "Demiand access token (optional)"
+        },
+        "data_description": {
+          "host": "Local IP address of the air fryer",
+          "protocol_version": "Tuya LAN protocol version (3.1-3.5)",
+          "local_key": "Leave empty to keep the current local key",
+          "access_token": "Access token from the Demiand mobile app to refresh the DP map of this model"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the Demiand API or the air fryer.",
+      "invalid_auth": "The air fryer rejected the local key or protocol version.",
+      "invalid_phone": "Enter a valid phone number.",
+      "invalid_email": "Enter a valid email address.",
+      "invalid_code": "Enter the confirmation code.",
+      "code_expired": "The confirmation code has expired. Request a new one.",
+      "attempts_exceeded": "Too many attempts. Request a new confirmation code.",
+      "rate_limited": "Too many confirmation code requests. Try again later.",
+      "cannot_send_code": "The confirmation code could not be sent. Try again later.",
+      "invalid_local_key": "The local key must be exactly 16 characters long.",
+      "invalid_device_id": "Enter a device ID.",
+      "invalid_host": "Enter an IP address or hostname.",
+      "invalid_version": "Choose a supported protocol version.",
+      "cannot_discover": "The air fryer was not found on the local network. Enter its IP address manually.",
+      "cannot_load_settings": "Could not load the device settings from Demiand. Check the token or try again later.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This air fryer is already configured.",
+      "cannot_connect": "Cannot connect to the Demiand API.",
+      "invalid_auth": "The Demiand session is not valid.",
+      "no_devices": "No air fryers bound to this Demiand account were found.",
+      "reauth_successful": "Reauthentication was successful.",
+      "reconfigure_successful": "Reconfiguration was successful.",
+      "unknown": "Unexpected error."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Demiand Air Fryer options",
+        "data": {
+          "scan_interval": "Polling interval"
+        },
+        "data_description": {
+          "scan_interval": "How often to poll the air fryer over the local network, in seconds (5-300)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "power": {
+        "name": "Power"
+      },
+      "cooking": {
+        "name": "Cooking"
+      },
+      "pause": {
+        "name": "Pause"
+      },
+      "drawer_power": {
+        "name": "{drawer} power"
+      },
+      "drawer_cooking": {
+        "name": "{drawer} cooking"
+      },
+      "drawer_pause": {
+        "name": "{drawer} pause"
+      }
+    },
+    "number": {
+      "temperature": {
+        "name": "Temperature"
+      },
+      "time": {
+        "name": "Cooking time"
+      },
+      "drawer_temperature": {
+        "name": "{drawer} temperature"
+      },
+      "drawer_time": {
+        "name": "{drawer} cooking time"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Mode",
+        "state": {
+          "DIY": "DIY",
+          "Warm_up": "Warm up",
+          "Frech_Fries": "French fries",
+          "Cake": "Cake",
+          "Cheesecakes": "Cheesecakes",
+          "Thawing_function": "Thawing",
+          "Cutlets": "Cutlets",
+          "Chicken_wings": "Chicken wings",
+          "Fish": "Fish",
+          "Shrimp": "Shrimp",
+          "Steak": "Steak",
+          "Vegetable": "Vegetables"
+        }
+      },
+      "fan_speed": {
+        "name": "Fan speed"
+      },
+      "drawer_mode": {
+        "name": "{drawer} mode"
+      },
+      "drawer_fan_speed": {
+        "name": "{drawer} fan speed"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "standby": "Standby",
+          "cooking": "Cooking",
+          "paused": "Paused",
+          "done": "Done",
+          "finished": "Finished",
+          "keep_warm": "Keep warm",
+          "preheat": "Preheating",
+          "error": "Error"
+        }
+      },
+      "remaining_time": {
+        "name": "Remaining time"
+      },
+      "current_temperature": {
+        "name": "Current temperature"
+      },
+      "drawer_status": {
+        "name": "{drawer} status"
+      },
+      "drawer_remaining_time": {
+        "name": "{drawer} remaining time"
+      },
+      "drawer_current_temperature": {
+        "name": "{drawer} current temperature"
+      }
+    },
+    "binary_sensor": {
+      "door_open": {
+        "name": "Door or drawer open"
+      },
+      "drawer_door_open": {
+        "name": "{drawer} door or drawer open"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Cannot reach the air fryer on the local network."
+    },
+    "invalid_local_key": {
+      "message": "The air fryer rejected the local key or protocol version."
+    },
+    "start_failed": {
+      "message": "The air fryer did not start. Make sure the door or basket is closed. If it still fails, power-cycle the fryer with the touch buttons or pull out and reinsert the basket."
+    }
+  }
+}

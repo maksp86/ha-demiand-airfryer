@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint, typing and spelling
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
+      - name: Install Python and dependencies
+        run: |
+          uv python install 3.14
+          uv sync --frozen --python 3.14
+
+      - name: Ruff check
+        run: uv run --frozen ruff check custom_components tests scripts
+
+      - name: Ruff format
+        run: uv run --frozen ruff format --check custom_components tests scripts
+
+      - name: Mypy (strict)
+        run: uv run --frozen mypy
+
+      - name: Codespell
+        run: uv run --frozen codespell
+
+  test:
+    name: Tests and coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
+      - name: Install Python and dependencies
+        run: |
+          uv python install 3.14
+          uv sync --frozen --python 3.14
+
+      - name: Pytest (coverage must be >= 95%)
+        run: uv run --frozen pytest -q
+
+  hassfest:
+    name: Hassfest validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Run hassfest
+        uses: home-assistant/actions/hassfest@2026.11.0
+
+  hacs:
+    name: HACS validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Run HACS action
+        uses: hacs/action@22.5.0
+        with:
+          category: integration
+          comment: false

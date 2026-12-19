@@ -1,0 +1,112 @@
+{
+  "entity": {
+    "switch": {
+      "power": {
+        "default": "mdi:power",
+        "state": {
+          "off": "mdi:power-off",
+          "on": "mdi:power"
+        }
+      },
+      "cooking": {
+        "default": "mdi:stove",
+        "state": {
+          "off": "mdi:stove-off",
+          "on": "mdi:stove"
+        }
+      },
+      "pause": {
+        "default": "mdi:pause",
+        "state": {
+          "off": "mdi:play",
+          "on": "mdi:pause"
+        }
+      },
+      "drawer_power": {
+        "default": "mdi:power",
+        "state": {
+          "off": "mdi:power-off",
+          "on": "mdi:power"
+        }
+      },
+      "drawer_cooking": {
+        "default": "mdi:stove",
+        "state": {
+          "off": "mdi:stove-off",
+          "on": "mdi:stove"
+        }
+      },
+      "drawer_pause": {
+        "default": "mdi:pause",
+        "state": {
+          "off": "mdi:play",
+          "on": "mdi:pause"
+        }
+      }
+    },
+    "number": {
+      "temperature": {
+        "default": "mdi:thermometer"
+      },
+      "time": {
+        "default": "mdi:timer-outline"
+      },
+      "drawer_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "drawer_time": {
+        "default": "mdi:timer-outline"
+      }
+    },
+    "select": {
+      "mode": {
+        "default": "mdi:chef-hat"
+      },
+      "fan_speed": {
+        "default": "mdi:fan"
+      },
+      "drawer_mode": {
+        "default": "mdi:chef-hat"
+      },
+      "drawer_fan_speed": {
+        "default": "mdi:fan"
+      }
+    },
+    "sensor": {
+      "status": {
+        "default": "mdi:stove"
+      },
+      "remaining_time": {
+        "default": "mdi:timer-sand"
+      },
+      "current_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "drawer_status": {
+        "default": "mdi:stove"
+      },
+      "drawer_remaining_time": {
+        "default": "mdi:timer-sand"
+      },
+      "drawer_current_temperature": {
+        "default": "mdi:thermometer"
+      }
+    },
+    "binary_sensor": {
+      "door_open": {
+        "default": "mdi:door-closed",
+        "state": {
+          "off": "mdi:door-closed",
+          "on": "mdi:door-open"
+        }
+      },
+      "drawer_door_open": {
+        "default": "mdi:door-closed",
+        "state": {
+          "off": "mdi:door-closed",
+          "on": "mdi:door-open"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,140 @@
+[project]
+name = "ha-demiand-airfryer"
+version = "0.1.0"
+description = "Home Assistant custom integration for Demiand air fryers (local control over Tuya LAN protocol)"
+readme = "README.md"
+requires-python = ">=3.14.2"
+license = "MIT"
+dependencies = [
+  "tinytuya==1.22.0",
+]
+
+[dependency-groups]
+dev = [
+  "homeassistant==2026.12.2",
+  "pytest-homeassistant==2026.12.2",
+  "pytest-cov==7.1.0",
+  "ruff==0.17.8",
+  "mypy==2.5.0",
+  "pre-commit==4.7.0",
+  "codespell==2.4.3",
+  "yamllint==1.38.0",
+]
+
+[tool.uv]
+# Home Assistant and its test helpers must be installed from PyPI as-is.
+package = false
+
+[tool.ruff]
+required-version = ">=0.17.5"
+target-version = "py314"
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+  "ASYNC", # flake8-async
+  "B",     # flake8-bugbear
+  "C4",    # flake8-comprehensions
+  "DTZ",   # flake8-datetimez
+  "E",     # pycodestyle errors
+  "F",     # pyflakes
+  "G",     # flake8-logging-format
+  "I",     # isort
+  "LOG",   # flake8-logging
+  "PERF",  # perflint
+  "PIE",   # flake8-pie
+  "PT",    # flake8-pytest-style
+  "PTH",   # flake8-pathlib
+  "RET",   # flake8-return
+  "RSE",   # flake8-raise
+  "RUF",   # Ruff-specific rules
+  "SIM",   # flake8-simplify
+  "T20",   # flake8-print
+  "TID",   # tidy imports
+  "TRY",   # tryceratops
+  "UP",    # pyupgrade
+  "W",     # pycodestyle warnings
+]
+ignore = [
+  "ASYNC109", # async function with timeout parameter
+  "B008",     # function call in argument defaults (common in HA schemas)
+  "E501",     # line too long (handled by formatter)
+  "PLR2004",  # magic value used in comparison
+  "RUF001",   # ambiguous unicode characters (Cyrillic text in translations)
+  "RUF002",   # ambiguous unicode characters in docstrings
+  "RUF003",   # ambiguous unicode characters in comments
+  "SIM102",   # nested if statements
+  "SIM108",   # ternary operator
+  "TRY003",   # long messages outside exception class
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PTH", "T20"]
+"scripts/**" = ["T20"]
+
+[tool.ruff.lint.flake8-import-conventions.extend-aliases]
+"homeassistant.helpers.device_registry" = "dr"
+"homeassistant.helpers.entity_registry" = "er"
+"homeassistant.helpers.issue_registry" = "ir"
+"homeassistant.helpers.selector" = "selector"
+"homeassistant.util.dt" = "dt_util"
+
+[tool.ruff.lint.flake8-import-conventions.banned-aliases]
+"probatio" = ["vol"]
+
+[tool.ruff.lint.flake8-pytest-style]
+fixture-parentheses = false
+mark-parentheses = false
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"async_timeout".msg = "use asyncio.timeout instead"
+"pytz".msg = "use zoneinfo instead"
+"voluptuous".msg = "use probatio instead"
+"__future__.annotations".msg = "not needed on Python 3.14+"
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+known-first-party = ["homeassistant", "pytest_homeassistant"]
+combine-as-imports = true
+split-on-trailing-comma = false
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unreachable = true
+warn_unused_ignores = true
+disallow_any_generics = true
+disallow_untyped_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+show_error_codes = true
+mypy_path = "custom_components"
+packages = ["custom_components.demiand_air_fryer"]
+exclude = ["tests/", "scripts/"]
+# tinytuya ships no type hints.
+[[tool.mypy.overrides]]
+module = ["tinytuya", "tinytuya.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-p no:respx --cov=custom_components.demiand_air_fryer --cov-report=term-missing --cov-report=xml --cov-fail-under=95"
+pythonpath = ["."]
+testpaths = ["tests"]
+[tool.coverage.run]
+source = ["custom_components/demiand_air_fryer"]
+branch = true
+relative_files = true
+
+[tool.coverage.report]
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+  "if __name__ == .__main__.:",
+]
+
+[tool.codespell]
+skip = "uv.lock,coverage.xml,*.png"
+ignore-words-list = "hass"
