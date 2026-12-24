@@ -1,6 +1,9 @@
 """Tests for switch, number, select, sensor and binary_sensor platforms."""
 
+import logging
 from typing import Any
+
+import pytest
 
 from custom_components.demiand_air_fryer.profile import (
     CustomFunctionProfile,
@@ -13,6 +16,7 @@ from custom_components.demiand_air_fryer.profile import (
     default_profile,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from pytest_homeassistant.common import MockConfigEntry
 
 from .conftest import DEFAULT_DPS, TEST_DEVICE_ID, FakeTuyaDevice
@@ -515,3 +519,82 @@ async def test_mode_labels_are_unique_and_mapped(
     )
     assert device.commands[-1] == {"3": "Same"}
     assert hass.states.get("select.test_fryer_mode").state == "Same (Same)"
+
+
+async def test_offline_entities_unavailable_and_logs_quiet(
+    hass: HomeAssistant,
+    fake_tuya: type[FakeTuyaDevice],
+    make_entry: Any,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """An unplugged fryer makes every entity unavailable without log spam."""
+    entry = await _setup(hass, fake_tuya, make_entry)
+    coordinator = entry.runtime_data
+    entity_ids = hass.states.async_entity_ids()
+    assert len(entity_ids) == 9
+    caplog.clear()
+
+    fake_tuya.raise_error = OSError("Network is unreachable")
+    with caplog.at_level(logging.DEBUG, logger="custom_components.demiand_air_fryer"):
+        for _ in range(5):
+            await coordinator.async_refresh()
+        await hass.async_block_till_done()
+
+    states = {entity_id: hass.states.get(entity_id).state for entity_id in entity_ids}
+    assert set(states.values()) == {"unavailable"}
+
+    records = [
+        record
+        for record in caplog.records
+        if record.name.startswith("custom_components.demiand_air_fryer")
+    ]
+    info = [record for record in records if record.levelno >= logging.INFO]
+    assert [record.levelno for record in info] == [logging.INFO]
+    assert "is unavailable" in info[0].getMessage()
+    assert not any(record.levelno >= logging.WARNING for record in records)
+    debug_records = [record for record in records if record.levelno == logging.DEBUG]
+    assert (
+        sum(
+            1
+            for record in debug_records
+            if "Air fryer is unreachable" in record.getMessage()
+        )
+        == 5
+    )
+
+    # Commands while offline raise a translated error and log only at debug level.
+    caplog.clear()
+    with (
+        caplog.at_level(logging.DEBUG, logger="custom_components.demiand_air_fryer"),
+        pytest.raises(HomeAssistantError) as err,
+    ):
+        await coordinator.async_set_power(coordinator.profile.main_drawer, True)
+    assert err.value.translation_key == "cannot_connect"
+    command_records = [
+        record
+        for record in caplog.records
+        if record.name.startswith("custom_components.demiand_air_fryer")
+    ]
+    assert command_records
+    assert all(record.levelno == logging.DEBUG for record in command_records)
+
+    # Plugging the fryer back in restores the states and logs one info message.
+    caplog.clear()
+    fake_tuya.raise_error = None
+    with caplog.at_level(logging.INFO, logger="custom_components.demiand_air_fryer"):
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+
+    assert hass.states.get("switch.test_fryer_power").state == "on"
+    assert hass.states.get("sensor.test_fryer_status").state == "standby"
+    assert all(
+        hass.states.get(entity_id).state != "unavailable" for entity_id in entity_ids
+    )
+    recovery = [
+        record
+        for record in caplog.records
+        if record.name.startswith("custom_components.demiand_air_fryer")
+        and record.levelno >= logging.INFO
+    ]
+    assert [record.levelno for record in recovery] == [logging.INFO]
+    assert "recovered" in recovery[0].getMessage()
