@@ -93,9 +93,12 @@ local key and optionally the profile (with a Demiand access token); options use
 
 - `data` is the latest DPS mapping (`{"1": true, "5": "standby", ...}`).
 - `_async_update_data()` acquires the lock and runs `LocalAirFryer.status()` in the
-  executor. `LocalAuthError` becomes `ConfigEntryAuthFailed` (starts reauth);
-  `LocalConnectionError` becomes `UpdateFailedUnreachable` (logged at info once, then
-  info again on recovery).
+  executor. `LocalConnectionError` becomes `UpdateFailedUnreachable` (logged at info
+  once, then info again on recovery). `LocalAuthError` (TinyTuya 904/914) is retried
+  once and confirmed with LAN discovery (`is_device_at_host()`): only a confirmed
+  rejection at the configured host becomes `ConfigEntryAuthFailed` (starts reauth);
+  otherwise it is treated as `UpdateFailedUnreachable`, so an unplugged air fryer or a
+  foreign host on its old IP never triggers a local key prompt.
 - `async_send_dps(dps)` sends one command, applies an optimistic update, refreshes
   immediately and schedules one delayed settle refresh.
 - Domain helpers (`async_set_power`, `async_set_cooking`, `async_set_pause`,
@@ -134,7 +137,8 @@ The integration keeps logs quiet:
   message when the device becomes unavailable and one **info** message when data is
   fetched again. No warning or error is emitted for a lost connection.
 - Rejected local key: `ConfigEntryAuthFailed` → logged once by the coordinator and the
-  reauthentication flow is started.
+  reauthentication flow is started. This happens only after a retry and a discovery
+  confirmation that the air fryer is reachable at the configured host.
 - Failed commands: raise a translated `HomeAssistantError` for the caller and log the
   underlying cause at **debug** level only.
 - Discovery failures and socket close errors are **debug** level.

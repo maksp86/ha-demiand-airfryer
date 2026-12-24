@@ -287,7 +287,12 @@ action:
   reconfiguring the entry and entering the IP manually.
 - **"The air fryer rejected the local key or protocol version"** — check that the local
   key is exactly 16 characters and current (it changes after re-pairing), and try
-  another protocol version (3.3, 3.4, 3.5) in the reconfigure flow.
+  another protocol version (3.3, 3.4, 3.5) in the reconfigure flow. The key is only
+  requested when LAN discovery confirms that the air fryer is reachable at its
+  configured address and rejects the key: an unplugged or powered-off air fryer just
+  makes the entities unavailable. If a reauthentication prompt was created earlier,
+  dismiss it once; if the air fryer got a new IP address after being plugged back in,
+  use **Reconfigure** to update the address.
 - **"The air fryer did not start" / the power turns off right after turning on** — the
   device keeps the power off and rejects start while the door or basket is not
   properly closed. Seat the basket and close the door. If it still fails (and the Door

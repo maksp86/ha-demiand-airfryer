@@ -1,6 +1,7 @@
 """Tests for setting up and unloading the integration."""
 
 from typing import Any
+from unittest.mock import AsyncMock, patch
 
 from custom_components.demiand_air_fryer.const import (
     CONF_DEVICE_ID,
@@ -86,16 +87,70 @@ async def test_setup_retry_when_device_unreachable(
 async def test_setup_auth_error_starts_reauth(
     hass: HomeAssistant, fake_tuya: type[FakeTuyaDevice], make_entry: Any
 ) -> None:
-    """A rejected local key starts the reauth flow."""
+    """A confirmed rejected local key starts the reauth flow."""
     fake_tuya.status_result = {"Err": "904", "Error": "Unexpected Payload"}
     entry: MockConfigEntry = make_entry()
 
-    assert not await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    with (
+        patch(
+            "custom_components.demiand_air_fryer.coordinator.asyncio.sleep",
+            new=AsyncMock(),
+        ),
+        patch(
+            "custom_components.demiand_air_fryer.coordinator.is_device_at_host",
+            return_value=True,
+        ),
+    ):
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.SETUP_ERROR
 
     flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
     assert any(flow["context"]["source"] == "reauth" for flow in flows)
+
+
+async def test_setup_unreachable_does_not_start_reauth(
+    hass: HomeAssistant, fake_tuya: type[FakeTuyaDevice], make_entry: Any
+) -> None:
+    """An unplugged air fryer (TinyTuya error 905) only schedules a retry."""
+    fake_tuya.status_result = {
+        "Error": "Network Error: Device Unreachable",
+        "Err": "905",
+        "Payload": None,
+    }
+    entry: MockConfigEntry = make_entry()
+
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+    flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    assert not any(flow["context"]["source"] == "reauth" for flow in flows)
+
+
+async def test_setup_unconfirmed_auth_error_only_retries(
+    hass: HomeAssistant, fake_tuya: type[FakeTuyaDevice], make_entry: Any
+) -> None:
+    """A key error from a foreign host on the IP does not start reauth."""
+    fake_tuya.status_result = {"Err": "914", "Error": "Check device key or version"}
+    entry: MockConfigEntry = make_entry()
+
+    with (
+        patch(
+            "custom_components.demiand_air_fryer.coordinator.asyncio.sleep",
+            new=AsyncMock(),
+        ),
+        patch(
+            "custom_components.demiand_air_fryer.coordinator.is_device_at_host",
+            return_value=False,
+        ),
+    ):
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+    flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    assert not any(flow["context"]["source"] == "reauth" for flow in flows)
 
 
 async def test_entry_uses_custom_scan_interval(

@@ -148,9 +148,31 @@ TinyTuya returns error dictionaries instead of exceptions. `local.py` converts t
 
 | TinyTuya error | Exception | Effect |
 | --- | --- | --- |
-| `Err` 904 (`ERR_PAYLOAD`), 914 (`ERR_KEY_OR_VER`) | `LocalAuthError` | Coordinator raises `ConfigEntryAuthFailed` → reauthentication flow. |
+| `Err` 904 (`ERR_PAYLOAD`), 914 (`ERR_KEY_OR_VER`) | `LocalAuthError` | Confirmed before reauthentication, see below. |
 | Any other `Err` (901 connect, 902 timeout, 905 offline, ...) or a socket exception | `LocalConnectionError` | Coordinator raises `UpdateFailedUnreachable` → entities become unavailable, logged at **info** level once. |
 | Invalid / empty response | `LocalConnectionError` | Same as above. |
+
+### Auth errors are confirmed before reauthentication
+
+TinyTuya reports a failed session-key handshake (for example while the air fryer is
+booting, or when a foreign host answers on the configured IP) and undecodable payloads
+as `904`/`914` key errors. When the air fryer is unplugged and its DHCP lease is reused
+by another device, the configured IP can be answered by that device, which would look
+exactly like a rejected local key.
+
+The coordinator therefore treats `904`/`914` as an authentication failure only after:
+
+1. **One retry** after `AUTH_RETRY_DELAY` (0.5 s) — a transient handshake glitch on a
+   reachable device recovers silently.
+2. **LAN discovery confirmation** (`is_device_at_host()` in `local.py`) — a UDP scan
+   must find our `device_id` at the configured host (an IP, or a hostname resolving to
+   it). Only then the coordinator raises `ConfigEntryAuthFailed` and Home Assistant
+   starts the reauthentication flow.
+
+If the device is not found at the configured host, the error is treated as
+`UpdateFailedUnreachable`: entities become unavailable, the event is logged at **info**
+level, and no local key is requested. Commands use the same logic: an unconfirmed
+auth-like error raises `cannot_connect` instead of `invalid_local_key`.
 
 During setup, `validate_local()` maps `LocalAuthError` to the form error `invalid_auth`
 (wrong local key or protocol version) and `LocalConnectionError` to `cannot_connect`.

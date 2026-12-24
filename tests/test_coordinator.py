@@ -15,6 +15,10 @@ from custom_components.demiand_air_fryer.coordinator import (
     scaled_value,
     to_bool,
 )
+from custom_components.demiand_air_fryer.local import (
+    LocalAuthError,
+    LocalConnectionError,
+)
 from custom_components.demiand_air_fryer.profile import (
     DeviceProfile,
     DrawerProfile,
@@ -285,15 +289,70 @@ async def test_command_connection_error(
     assert err.value.translation_key == "cannot_connect"
 
 
-async def test_command_auth_error(
+async def test_command_auth_error_confirmed(
     hass: HomeAssistant, fake_tuya: type[FakeTuyaDevice], make_entry: Any
 ) -> None:
-    """A rejected key during a command raises the auth translation."""
+    """A confirmed rejected key during a command raises the auth translation."""
     coordinator = await _setup(hass, fake_tuya, make_entry)
     fake_tuya.set_result = {"Err": "904"}
-    with pytest.raises(HomeAssistantError) as err:
+    with (
+        patch(
+            "custom_components.demiand_air_fryer.coordinator.asyncio.sleep",
+            new=AsyncMock(),
+        ),
+        patch(
+            "custom_components.demiand_air_fryer.coordinator.is_device_at_host",
+            return_value=True,
+        ) as confirm,
+        pytest.raises(HomeAssistantError) as err,
+    ):
         await coordinator.async_set_power(coordinator.profile.main_drawer, True)
     assert err.value.translation_key == "invalid_local_key"
+    confirm.assert_called_once_with(coordinator.device_id, coordinator.host)
+
+
+async def test_command_auth_error_unconfirmed_reports_unreachable(
+    hass: HomeAssistant, fake_tuya: type[FakeTuyaDevice], make_entry: Any
+) -> None:
+    """An unconfirmed auth error during a command is reported as unreachable."""
+    coordinator = await _setup(hass, fake_tuya, make_entry)
+    fake_tuya.set_result = {"Err": "914"}
+    with (
+        patch(
+            "custom_components.demiand_air_fryer.coordinator.asyncio.sleep",
+            new=AsyncMock(),
+        ),
+        patch(
+            "custom_components.demiand_air_fryer.coordinator.is_device_at_host",
+            return_value=False,
+        ),
+        pytest.raises(HomeAssistantError) as err,
+    ):
+        await coordinator.async_set_power(coordinator.profile.main_drawer, True)
+    assert err.value.translation_key == "cannot_connect"
+
+
+async def test_command_auth_error_retry_succeeds(
+    hass: HomeAssistant, fake_tuya: type[FakeTuyaDevice], make_entry: Any
+) -> None:
+    """A transient auth-like error is retried before failing the command."""
+    coordinator = await _setup(hass, fake_tuya, make_entry)
+    with (
+        patch.object(
+            coordinator.client,
+            "set_dps",
+            side_effect=[LocalAuthError("flaky"), {"dps": {"1": False}}],
+        ) as set_dps,
+        patch(
+            "custom_components.demiand_air_fryer.coordinator.asyncio.sleep",
+            new=AsyncMock(),
+        ) as sleep,
+    ):
+        await coordinator.async_set_power(coordinator.profile.main_drawer, False)
+
+    sleep.assert_awaited_once()
+    assert set_dps.call_count == 2
+    assert coordinator.last_update_success is True
 
 
 async def test_update_failure_and_recovery(
@@ -315,13 +374,103 @@ async def test_update_failure_and_recovery(
 async def test_update_auth_failure_starts_reauth(
     hass: HomeAssistant, fake_tuya: type[FakeTuyaDevice], make_entry: Any
 ) -> None:
-    """A rejected local key starts the reauth flow."""
+    """A confirmed rejected local key starts the reauth flow."""
     coordinator = await _setup(hass, fake_tuya, make_entry)
     fake_tuya.status_result = {"Err": "904"}
-    await coordinator.async_refresh()
+    with (
+        patch(
+            "custom_components.demiand_air_fryer.coordinator.asyncio.sleep",
+            new=AsyncMock(),
+        ),
+        patch(
+            "custom_components.demiand_air_fryer.coordinator.is_device_at_host",
+            return_value=True,
+        ),
+    ):
+        await coordinator.async_refresh()
     assert coordinator.last_update_success is False
     flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
     assert any(flow["context"]["source"] == "reauth" for flow in flows)
+
+
+async def test_update_auth_error_without_confirmation_is_unreachable(
+    hass: HomeAssistant, fake_tuya: type[FakeTuyaDevice], make_entry: Any
+) -> None:
+    """An auth-like error without discovery confirmation does not start reauth.
+
+    Reproduces an unplugged air fryer whose IP is answered by another device:
+    TinyTuya returns a key error, but our device is not at the configured host.
+    """
+    coordinator = await _setup(hass, fake_tuya, make_entry)
+    fake_tuya.status_result = {
+        "Error": "Check device key or version",
+        "Err": "914",
+        "Payload": None,
+    }
+    with (
+        patch(
+            "custom_components.demiand_air_fryer.coordinator.asyncio.sleep",
+            new=AsyncMock(),
+        ),
+        patch(
+            "custom_components.demiand_air_fryer.coordinator.is_device_at_host",
+            return_value=False,
+        ) as confirm,
+    ):
+        await coordinator.async_refresh()
+
+    assert coordinator.last_update_success is False
+    assert isinstance(coordinator.last_exception, UpdateFailedUnreachable)
+    confirm.assert_called_once_with(coordinator.device_id, coordinator.host)
+    flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    assert not any(flow["context"]["source"] == "reauth" for flow in flows)
+
+
+async def test_update_auth_error_transient_retry_recovers(
+    hass: HomeAssistant, fake_tuya: type[FakeTuyaDevice], make_entry: Any
+) -> None:
+    """A single transient auth-like error is retried and does not raise."""
+    coordinator = await _setup(hass, fake_tuya, make_entry)
+    with (
+        patch.object(
+            coordinator.client,
+            "status",
+            side_effect=[LocalAuthError("handshake"), {"1": True}],
+        ),
+        patch(
+            "custom_components.demiand_air_fryer.coordinator.asyncio.sleep",
+            new=AsyncMock(),
+        ) as sleep,
+    ):
+        await coordinator.async_refresh()
+
+    sleep.assert_awaited_once()
+    assert coordinator.last_update_success is True
+    assert coordinator.data == {"1": True}
+    flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    assert not any(flow["context"]["source"] == "reauth" for flow in flows)
+
+
+async def test_update_auth_error_then_unreachable(
+    hass: HomeAssistant, fake_tuya: type[FakeTuyaDevice], make_entry: Any
+) -> None:
+    """A connection error on the retry is reported as unreachable."""
+    coordinator = await _setup(hass, fake_tuya, make_entry)
+    with (
+        patch.object(
+            coordinator.client,
+            "status",
+            side_effect=[LocalAuthError("handshake"), LocalConnectionError("gone")],
+        ),
+        patch(
+            "custom_components.demiand_air_fryer.coordinator.asyncio.sleep",
+            new=AsyncMock(),
+        ),
+    ):
+        await coordinator.async_refresh()
+
+    assert coordinator.last_update_success is False
+    assert isinstance(coordinator.last_exception, UpdateFailedUnreachable)
 
 
 async def test_default_profile_drawer_commands(

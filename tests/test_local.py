@@ -13,6 +13,7 @@ from custom_components.demiand_air_fryer.local import (
     LocalConnectionError,
     discover_devices,
     find_device,
+    is_device_at_host,
     parse_protocol_version,
     validate_local,
 )
@@ -251,3 +252,49 @@ def test_validate_local(fake_tuya: type[FakeTuyaDevice]) -> None:
     assert device.kwargs["port"] == 6669
     assert device.kwargs["connection_timeout"] == 2.0
     assert device.closed is True
+
+
+def test_is_device_at_host() -> None:
+    """Discovery confirms the device only at the configured address."""
+    found = [
+        DiscoveredDevice(device_id="dev1", host="10.0.0.5"),
+        DiscoveredDevice(device_id="dev2", host="10.0.0.6"),
+    ]
+    with patch(
+        "custom_components.demiand_air_fryer.local.discover_devices",
+        return_value=found,
+    ):
+        assert is_device_at_host("dev1", "10.0.0.5") is True
+        assert is_device_at_host("dev1", "10.0.0.6") is False
+        assert is_device_at_host("missing", "10.0.0.5") is False
+
+    with patch(
+        "custom_components.demiand_air_fryer.local.discover_devices",
+        return_value=[],
+    ):
+        assert is_device_at_host("dev1", "10.0.0.5") is False
+
+    single = [DiscoveredDevice(device_id="dev1", host="10.0.0.5")]
+    with (
+        patch(
+            "custom_components.demiand_air_fryer.local.discover_devices",
+            return_value=single,
+        ),
+        patch(
+            "custom_components.demiand_air_fryer.local.socket.gethostbyname",
+            return_value="10.0.0.5",
+        ),
+    ):
+        assert is_device_at_host("dev1", "airfryer.local") is True
+
+    with (
+        patch(
+            "custom_components.demiand_air_fryer.local.discover_devices",
+            return_value=single,
+        ),
+        patch(
+            "custom_components.demiand_air_fryer.local.socket.gethostbyname",
+            side_effect=OSError("dns"),
+        ),
+    ):
+        assert is_device_at_host("dev1", "airfryer.local") is False

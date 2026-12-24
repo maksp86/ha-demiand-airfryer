@@ -156,6 +156,12 @@ Observed on real Demiand fryers and encoded in `coordinator.py`:
 - After each command a delayed refresh (`SETTLE_REFRESH_DELAY`) catches slow device
   transitions; it is cancelled in `async_shutdown`.
 - Stopping keeps the power on and resets parameters to defaults.
+- Auth-like errors (TinyTuya 904/914) are ambiguous: they also appear on transient
+  handshake failures (device booting) and when a foreign host answers on the configured
+  IP after the air fryer was unplugged and its DHCP lease was reused. The coordinator
+  retries once (`AUTH_RETRY_DELAY`) and raises `ConfigEntryAuthFailed` only when
+  `is_device_at_host()` (UDP discovery) confirms our device at the configured host;
+  otherwise the error is reported as `UpdateFailedUnreachable` (info log, no reauth).
 
 ## Configuration flow
 
@@ -194,7 +200,10 @@ Keep logs quiet and useful:
 - Never log tokens, local keys or complete device payloads.
 
 `tests/test_coordinator.py` asserts these levels (`test_unreachable_is_logged_once_at_info`,
-`test_failed_command_logs_at_debug_only`).
+`test_failed_command_logs_at_debug_only`) and the confirmed-auth behaviour
+(`test_update_auth_error_without_confirmation_is_unreachable`,
+`test_update_auth_error_transient_retry_recovers`,
+`test_update_auth_failure_starts_reauth`).
 
 ## Tests
 

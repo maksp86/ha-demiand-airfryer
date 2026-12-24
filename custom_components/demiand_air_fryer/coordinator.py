@@ -19,6 +19,7 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 from .const import (
+    AUTH_RETRY_DELAY,
     CONF_DEVICE_ID,
     CONF_HOST,
     CONF_LOCAL_KEY,
@@ -36,7 +37,12 @@ from .const import (
     SETTLE_REFRESH_DELAY,
     START_SETTLE_DELAY,
 )
-from .local import LocalAirFryer, LocalAuthError, LocalConnectionError
+from .local import (
+    LocalAirFryer,
+    LocalAuthError,
+    LocalConnectionError,
+    is_device_at_host,
+)
 from .profile import DeviceProfile, DrawerProfile
 
 _LOGGER = logging.getLogger(__name__)
@@ -109,10 +115,11 @@ class DemiandAirFryerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             update_interval=timedelta(seconds=scan_interval),
         )
         self.device_id: str = entry.data[CONF_DEVICE_ID]
+        self.host: str = entry.data[CONF_HOST]
         self.profile = DeviceProfile.from_dict(entry.data[CONF_PROFILE])
         self.client = LocalAirFryer(
             device_id=self.device_id,
-            host=entry.data[CONF_HOST],
+            host=self.host,
             local_key=entry.data[CONF_LOCAL_KEY],
             version=entry.data[CONF_PROTOCOL_VERSION],
             port=entry.data.get(CONF_PORT, DEFAULT_PORT),
@@ -135,19 +142,54 @@ class DemiandAirFryerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._settle_unsub = None
         await super().async_shutdown()
 
+    async def _async_read_status(self) -> dict[str, Any]:
+        """Read the device status once, holding the command lock."""
+        async with self._lock:
+            return await self.hass.async_add_executor_job(self.client.status)
+
+    async def _async_confirm_auth_failure(self) -> bool:
+        """Return True when discovery finds our device at the configured host."""
+        return await self.hass.async_add_executor_job(
+            partial(is_device_at_host, self.device_id, self.host)
+        )
+
     async def _async_update_data(self) -> dict[str, Any]:
         """Read the current DPS from the air fryer."""
         try:
-            async with self._lock:
-                return await self.hass.async_add_executor_job(self.client.status)
-        except LocalAuthError as err:
-            _LOGGER.debug("Air fryer rejected the local key: %s", err)
-            raise ConfigEntryAuthFailed(
-                translation_domain=DOMAIN, translation_key="invalid_local_key"
-            ) from err
+            return await self._async_read_status()
         except LocalConnectionError as err:
             _LOGGER.debug("Air fryer is unreachable: %s", err)
             raise UpdateFailedUnreachable(str(err)) from err
+        except LocalAuthError as err:
+            return await self._async_handle_auth_error(err)
+
+    async def _async_handle_auth_error(self, err: LocalAuthError) -> dict[str, Any]:
+        """Decide whether an auth-like error is a real local key rejection.
+
+        TinyTuya reports failed session-key handshakes (for example while the
+        air fryer is booting) and undecodable payloads from a foreign host on
+        the configured IP as local key / version errors. Retry once and only
+        ask for a new key when LAN discovery confirms that our air fryer is
+        reachable at the configured address.
+        """
+        await asyncio.sleep(AUTH_RETRY_DELAY)
+        try:
+            return await self._async_read_status()
+        except LocalConnectionError as retry_err:
+            _LOGGER.debug("Air fryer is unreachable: %s", retry_err)
+            raise UpdateFailedUnreachable(str(retry_err)) from retry_err
+        except LocalAuthError as retry_err:
+            if await self._async_confirm_auth_failure():
+                _LOGGER.debug("Air fryer rejected the local key: %s", retry_err)
+                raise ConfigEntryAuthFailed(
+                    translation_domain=DOMAIN, translation_key="invalid_local_key"
+                ) from retry_err
+            _LOGGER.debug(
+                "Air fryer is not confirmed at %s, treating as unreachable: %s",
+                self.host,
+                retry_err,
+            )
+            raise UpdateFailedUnreachable(str(retry_err)) from retry_err
 
     async def _async_settle_refresh(self, _now: datetime) -> None:
         """Refresh once more shortly after a command to catch transitions."""
@@ -162,25 +204,52 @@ class DemiandAirFryerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.hass, SETTLE_REFRESH_DELAY, self._async_settle_refresh
         )
 
-    async def async_send_dps(self, dps: Mapping[str, Any]) -> None:
-        """Send DPS to the air fryer and refresh the state."""
-        payload = {str(key): value for key, value in dps.items()}
+    async def _async_set_dps_once(self, payload: dict[str, Any]) -> None:
+        """Send one control frame, holding the command lock."""
         async with self._lock:
+            await self.hass.async_add_executor_job(
+                partial(self.client.set_dps, payload)
+            )
+
+    async def _async_set_dps(self, payload: dict[str, Any]) -> None:
+        """Send DPS with one retry and discovery confirmation for auth errors."""
+        try:
+            await self._async_set_dps_once(payload)
+        except LocalConnectionError as err:
+            _LOGGER.debug("Failed to send command to the air fryer: %s", err)
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="cannot_connect"
+            ) from err
+        except LocalAuthError:
+            # See _async_handle_auth_error: an auth-like error may come from a
+            # foreign host on the configured IP or a transient handshake issue.
+            await asyncio.sleep(AUTH_RETRY_DELAY)
             try:
-                await self.hass.async_add_executor_job(
-                    partial(self.client.set_dps, payload)
-                )
-            except LocalAuthError as err:
-                _LOGGER.debug("Air fryer rejected the command: %s", err)
-                raise HomeAssistantError(
-                    translation_domain=DOMAIN, translation_key="invalid_local_key"
-                ) from err
+                await self._async_set_dps_once(payload)
             except LocalConnectionError as err:
                 _LOGGER.debug("Failed to send command to the air fryer: %s", err)
                 raise HomeAssistantError(
                     translation_domain=DOMAIN, translation_key="cannot_connect"
                 ) from err
+            except LocalAuthError as err:
+                if await self._async_confirm_auth_failure():
+                    _LOGGER.debug("Air fryer rejected the command: %s", err)
+                    raise HomeAssistantError(
+                        translation_domain=DOMAIN, translation_key="invalid_local_key"
+                    ) from err
+                _LOGGER.debug(
+                    "Air fryer is not confirmed at %s, treating as unreachable: %s",
+                    self.host,
+                    err,
+                )
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="cannot_connect"
+                ) from err
 
+    async def async_send_dps(self, dps: Mapping[str, Any]) -> None:
+        """Send DPS to the air fryer and refresh the state."""
+        payload = {str(key): value for key, value in dps.items()}
+        await self._async_set_dps(payload)
         optimistic = dict(self.data or {})
         optimistic.update(payload)
         self.async_set_updated_data(optimistic)

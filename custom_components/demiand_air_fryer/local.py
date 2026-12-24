@@ -9,6 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 import ipaddress
 import logging
+import socket
 from typing import Any
 
 import tinytuya
@@ -246,3 +247,31 @@ def validate_local(
         return client.status()
     finally:
         client.close()
+
+
+def _host_matches(configured: str, discovered: str) -> bool:
+    """Return True when the configured host resolves to the discovered IP."""
+    if configured == discovered:
+        return True
+    try:
+        return socket.gethostbyname(configured) == discovered
+    except OSError:
+        return False
+
+
+def is_device_at_host(
+    device_id: str, host: str, timeout: float = DEFAULT_DISCOVERY_TIMEOUT
+) -> bool:
+    """Return True when LAN discovery finds the device at the configured host.
+
+    TinyTuya reports failed session-key handshakes (for example while the air
+    fryer is booting) and undecodable payloads from a foreign host on the
+    configured IP as local key / version errors. Discovery proves that the
+    device which rejected the key is really our air fryer at the configured
+    address; otherwise the device is treated as unreachable instead of asking
+    the user for a new local key.
+    """
+    for device in discover_devices(timeout):
+        if device.device_id == device_id:
+            return _host_matches(host, device.host)
+    return False
